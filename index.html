@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bookmark Dulu</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="./icon.PNG">
+  <link rel="apple-touch-icon" sizes="180x180" href="./icon.PNG">
+  <link rel="manifest" href="./manifest.json">
+  <meta name="theme-color" content="#0f172a">
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --success: #22c55e;
+      --border: #334155;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: radial-gradient(circle at top, #1e293b, var(--bg));
+      color: var(--text);
+    }
+
+    .card {
+      width: 100%;
+      max-width: 440px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 28px 24px;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+    }
+
+    .icon-wrap {
+      width: 88px;
+      height: 88px;
+      margin: 0 auto 16px;
+      border-radius: 22px;
+      background: #0f172a;
+      border: 1px solid var(--border);
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+    }
+
+    .icon-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: 1.35rem;
+    }
+
+    p {
+      margin: 0 0 18px;
+      color: var(--muted);
+      font-size: 0.95rem;
+      line-height: 1.5;
+    }
+
+    .steps {
+      text-align: left;
+      background: rgba(15, 23, 42, 0.55);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin-bottom: 18px;
+      font-size: 0.9rem;
+      color: var(--text);
+    }
+
+    .steps div {
+      margin: 6px 0;
+    }
+
+    .check-box {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-align: left;
+      background: rgba(15, 23, 42, 0.8);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      cursor: pointer;
+      user-select: none;
+      transition: border-color 0.2s, background 0.2s;
+    }
+
+    .check-box.checked {
+      border-color: var(--success);
+      background: rgba(34, 197, 94, 0.12);
+    }
+
+    .check-box input {
+      width: 22px;
+      height: 22px;
+      accent-color: var(--success);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .status {
+      margin-top: 16px;
+      min-height: 44px;
+      font-size: 0.92rem;
+      color: var(--muted);
+    }
+
+    .status.active {
+      color: #86efac;
+      font-weight: 600;
+    }
+
+    .btn-skip {
+      margin-top: 8px;
+      background: transparent;
+      border: none;
+      color: var(--accent);
+      font-size: 0.88rem;
+      cursor: pointer;
+      text-decoration: underline;
+      display: none;
+    }
+
+    .btn-skip.show {
+      display: inline-block;
+    }
+
+    kbd {
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 2px 6px;
+      font-size: 0.82rem;
+    }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <div class="icon-wrap">
+      <img src="./icon.PNG" alt="Ikon Aplikasi">
+    </div>
+    <h1>Bookmark Halaman Ini Dulu</h1>
+    <p>Simpan halaman ke bookmark atau layar utama agar ikon <strong>icon.PNG</strong> tersimpan, lalu centang konfirmasi di bawah.</p>
+
+    <div class="steps">
+      <div>1. Tekan <kbd>Ctrl</kbd>+<kbd>D</kbd> (atau <kbd>Cmd</kbd>+<kbd>D</kbd> di Mac) / menu <em>Add to Home Screen</em>.</div>
+      <div>2. Pastikan ikon <strong>icon.PNG</strong> muncul dengan benar.</div>
+      <div>3. Centang kotak konfirmasi di bawah untuk lanjut otomatis.</div>
+    </div>
+
+    <label class="check-box" id="checkBoxLabel" for="bookmarkConfirm">
+      <input type="checkbox" id="bookmarkConfirm">
+      <span>Saya sudah mem-bookmark halaman ini</span>
+    </label>
+
+    <div class="status" id="statusText">Menunggu centang konfirmasi...</div>
+    <button type="button" class="btn-skip" id="goNowBtn">Lanjut sekarang</button>
+  </main>
+
+  <script>
+    // Ganti URL tujuan redirect di bawah ini sesuai halaman utama Anda
+    const REDIRECT_URL = "./home.html";
+    const DELAY_SECONDS = 3;
+
+    const checkbox = document.getElementById("bookmarkConfirm");
+    const label = document.getElementById("checkBoxLabel");
+    const statusText = document.getElementById("statusText");
+    const goNowBtn = document.getElementById("goNowBtn");
+
+    let timerId = null;
+    let remaining = DELAY_SECONDS;
+
+    function clearRedirect() {
+      if (timerId !== null) {
+        clearInterval(timerId);
+        timerId = null;
+      }
+    }
+
+    function goToTarget() {
+      clearRedirect();
+      window.location.href = REDIRECT_URL;
+    }
+
+    checkbox.addEventListener("change", () => {
+      clearRedirect();
+
+      if (checkbox.checked) {
+        remaining = DELAY_SECONDS;
+        label.classList.add("checked");
+        goNowBtn.classList.add("show");
+        statusText.classList.add("active");
+        statusText.textContent = `Tercentang! Mengalihkan otomatis dalam ${remaining} detik...`;
+
+        timerId = setInterval(() => {
+          remaining -= 1;
+          if (remaining <= 0) {
+            goToTarget();
+          } else {
+            statusText.textContent = `Tercentang! Mengalihkan otomatis dalam ${remaining} detik...`;
+          }
+        }, 1000);
+      } else {
+        label.classList.remove("checked");
+        goNowBtn.classList.remove("show");
+        statusText.classList.remove("active");
+        statusText.textContent = "Menunggu centang konfirmasi...";
+      }
+    });
+
+    goNowBtn.addEventListener("click", goToTarget);
+  </script>
+</body>
+</html>
