@@ -1,356 +1,193 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>eqsy cash ku</title>
-  <link rel="icon" type="image/png" sizes="32x32" href="./icon.PNG">
-  <link rel="apple-touch-icon" sizes="180x180" href="./icon.PNG">
-  <link rel="manifest" href="./manifest.json">
-  <meta name="theme-color" content="#ffffff">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>easyKasKu</title>
   <style>
     :root {
-      --bg: #ffffff;
-      --card: #ffffff;
-      --text: #0f172a;
-      --muted: #475569;
-      --border: #e2e8f0;
-      --accent: #0f172a;
-      --success: #16a34a;
-      --soft: #f8fafc;
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #10b981;
+      --danger: #ef4444;
+      --border: rgba(255, 255, 255, 0.12);
     }
 
     * {
       box-sizing: border-box;
+      margin: 0;
+      padding: 0;
     }
 
     html, body {
-      margin: 0;
-      padding: 0;
       width: 100%;
       height: 100%;
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
       background: var(--bg);
       color: var(--text);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       overflow: hidden;
     }
 
-    .stage {
+    #pin-screen {
       position: fixed;
       inset: 0;
-      display: grid;
-      place-items: center;
-      padding: 24px;
-      background: var(--bg);
-      z-index: 10;
-    }
-
-    .card {
-      width: 100%;
-      max-width: 420px;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 28px 24px;
-      text-align: center;
-      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.06);
-    }
-
-    .icon-wrap {
-      width: 84px;
-      height: 84px;
-      margin: 0 auto 16px;
-      border-radius: 20px;
-      border: 1px solid var(--border);
-      background: var(--soft);
-      overflow: hidden;
-      display: grid;
-      place-items: center;
-    }
-
-    .icon-wrap img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
-
-    h1 {
-      margin: 0 0 8px;
-      font-size: 1.35rem;
-      font-weight: 700;
-    }
-
-    p {
-      margin: 0 0 18px;
-      color: var(--muted);
-      font-size: 0.94rem;
-      line-height: 1.5;
-    }
-
-    .steps {
-      text-align: left;
-      background: var(--soft);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 14px 16px;
-      margin-bottom: 16px;
-      font-size: 0.89rem;
-      line-height: 1.5;
-    }
-
-    .steps div {
-      margin: 4px 0;
-    }
-
-    .check-box {
       display: flex;
       align-items: center;
-      gap: 12px;
-      text-align: left;
-      background: #ffffff;
+      justify-content: center;
+      padding: 20px;
+      background: var(--bg);
+    }
+
+    .pin-card {
+      width: 100%;
+      max-width: 360px;
+      background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 14px 16px;
-      cursor: pointer;
-      user-select: none;
-      transition: border-color 0.2s, background 0.2s;
+      border-radius: 16px;
+      padding: 28px 24px;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
     }
 
-    .check-box.checked {
-      border-color: var(--success);
-      background: #f0fdf4;
+    .pin-card h1 {
+      font-size: 1.35rem;
+      margin-bottom: 6px;
     }
 
-    .check-box input {
-      width: 20px;
-      height: 20px;
-      accent-color: var(--success);
-      cursor: pointer;
-      flex-shrink: 0;
-    }
-
-    .status {
-      margin-top: 16px;
-      min-height: 24px;
+    .pin-card p {
       font-size: 0.9rem;
       color: var(--muted);
-    }
-
-    .status.active {
-      color: #15803d;
-      font-weight: 600;
-    }
-
-    .btn-link {
-      margin-top: 10px;
-      background: transparent;
-      border: none;
-      color: var(--accent);
-      font-size: 0.86rem;
-      cursor: pointer;
-      text-decoration: underline;
-      display: none;
-    }
-
-    .btn-link.show {
-      display: inline-block;
-    }
-
-    kbd {
-      background: #ffffff;
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 2px 6px;
-      font-size: 0.8rem;
-    }
-
-    /* Kunjungan berikutnya: hanya logo + loading bulat */
-    body.returning .card {
-      border: none;
-      box-shadow: none;
-      background: transparent;
-      padding: 16px;
-      max-width: 240px;
-    }
-
-    body.returning .icon-wrap {
-      width: 96px;
-      height: 96px;
-      border-radius: 24px;
       margin-bottom: 20px;
     }
 
-    body.returning h1,
-    body.returning p,
-    body.returning .steps,
-    body.returning .check-box,
-    body.returning .status,
-    body.returning .btn-link {
-      display: none !important;
-    }
-
-    .spinner {
-      display: none;
-      width: 38px;
-      height: 38px;
-      margin: 0 auto;
-      border: 3px solid #e2e8f0;
-      border-top-color: #0f172a;
-      border-radius: 50%;
-      animation: spin 0.8s linear infinite;
-    }
-
-    body.returning .spinner {
-      display: block;
-    }
-
-    @keyframes spin {
-      to {
-        transform: rotate(360deg);
-      }
-    }
-
-    /* Iframe full screen */
-    #appFrame {
-      position: fixed;
-      inset: 0;
+    .pin-input {
       width: 100%;
-      height: 100dvh;
+      padding: 12px 14px;
+      font-size: 1.15rem;
+      letter-spacing: 0.25em;
+      text-align: center;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.7);
+      color: var(--text);
+      outline: none;
+      margin-bottom: 12px;
+    }
+
+    .pin-input:focus {
+      border-color: var(--accent);
+    }
+
+    .pin-btn {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 10px;
+      background: var(--accent);
+      color: #052e16;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+    }
+
+    .pin-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .pin-error {
+      min-height: 20px;
+      margin-top: 10px;
+      font-size: 0.85rem;
+      color: var(--danger);
+    }
+
+    #app-frame {
+      display: none;
+      width: 100%;
+      height: 100%;
       border: 0;
-      background: #ffffff;
-      display: none;
-      z-index: 20;
-    }
-
-    body.loaded #stage {
-      display: none;
-    }
-
-    body.loaded #appFrame {
-      display: block;
-    }
-
-    /* Tombol fallback kecil jika iframe diblokir browser */
-    #fallbackBtn {
-      position: fixed;
-      right: 12px;
-      bottom: max(12px, env(safe-area-inset-bottom));
-      z-index: 30;
-      display: none;
-      padding: 8px 12px;
-      font-size: 0.78rem;
-      color: #475569;
-      background: rgba(255, 255, 255, 0.92);
-      border: 1px solid #e2e8f0;
-      border-radius: 999px;
-      text-decoration: none;
-      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
-    }
-
-    body.loaded #fallbackBtn {
-      display: inline-block;
     }
   </style>
 </head>
 <body>
-  <div class="stage" id="stage">
-    <main class="card">
-      <div class="icon-wrap">
-        <img src="./icon.PNG" alt="eqsy cash ku">
-      </div>
+  <section id="pin-screen" aria-label="Masuk dengan PIN">
+    <form class="pin-card" id="pin-form">
+      <h1>easyKasKu</h1>
+      <p>Masukkan PIN untuk membuka buku kas kamu.</p>
+      <input
+        id="pin-input"
+        class="pin-input"
+        type="password"
+        inputmode="numeric"
+        autocomplete="off"
+        placeholder="••••"
+        required
+      />
+      <button id="pin-submit" class="pin-btn" type="submit">Masuk</button>
+      <div id="pin-error" class="pin-error" role="alert"></div>
+    </form>
+  </section>
 
-      <div class="spinner" aria-label="Memuat"></div>
-
-      <h1>eqsy cash ku</h1>
-      <p>Buat bookmark atau <strong>Add to Home Screen</strong> untuk menginstal aplikasi ini, lalu centang konfirmasi di bawah.</p>
-
-      <div class="steps">
-        <div>1. Simpan ke bookmark (<kbd>Ctrl</kbd>+<kbd>D</kbd> / <kbd>Cmd</kbd>+<kbd>D</kbd>) atau pilih <strong>Add to Home Screen</strong>.</div>
-        <div>2. Centang konfirmasi di bawah untuk membuka aplikasi.</div>
-      </div>
-
-      <label class="check-box" id="checkBoxLabel" for="bookmarkConfirm">
-        <input type="checkbox" id="bookmarkConfirm">
-        <span>Saya sudah membuat bookmark / Add to Home Screen</span>
-      </label>
-
-      <div class="status" id="statusText">Menunggu centang konfirmasi...</div>
-      <button type="button" class="btn-link" id="goNowBtn">Lanjut sekarang</button>
-    </main>
-  </div>
-
-  <iframe
-    id="appFrame"
-    title="eqsy cash ku"
-    src="about:blank"
-    allow="clipboard-read; clipboard-write"
-  ></iframe>
-
-  <a id="fallbackBtn" href="https://script.google.com/macros/s/AKfycbwbtWg6znb2QiWflZKZ-bf0DQYSyy3RwM8lSMCa9_PaR6kCLUfqSilroYZ5mcArNHnL/exec" target="_top" rel="noopener">
-    Buka langsung
-  </a>
+  <iframe id="app-frame" title="easyKasKu"></iframe>
 
   <script>
-    const TARGET_URL = "https://script.google.com/macros/s/AKfycbwbtWg6znb2QiWflZKZ-bf0DQYSyy3RwM8lSMCa9_PaR6kCLUfqSilroYZ5mcArNHnL/exec";
-    const DELAY_MS = 2000;
-    const STORAGE_KEY = "eqsy_cash_ku_installed_v1";
+    const PIN_JSON_URL = './pins.json';
+    const STORAGE_KEY = 'easykasku_active_url';
 
-    const checkbox = document.getElementById("bookmarkConfirm");
-    const checkBoxLabel = document.getElementById("checkBoxLabel");
-    const statusText = document.getElementById("statusText");
-    const goNowBtn = document.getElementById("goNowBtn");
-    const appFrame = document.getElementById("appFrame");
+    const pinScreen = document.getElementById('pin-screen');
+    const pinForm = document.getElementById('pin-form');
+    const pinInput = document.getElementById('pin-input');
+    const pinSubmit = document.getElementById('pin-submit');
+    const pinError = document.getElementById('pin-error');
+    const appFrame = document.getElementById('app-frame');
 
-    let timerId = null;
+    let pinMapCache = null;
 
-    function isStandaloneMode() {
-      return window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+    async function loadPinMap() {
+      if (pinMapCache) return pinMapCache;
+      const res = await fetch(`${PIN_JSON_URL}?v=${Date.now()}`, { cache: 'no-store' });
+      if (!res.ok) throw new Error('Gagal memuat daftar PIN.');
+      pinMapCache = await res.json();
+      return pinMapCache;
     }
 
-    function hasCompletedFirstVisit() {
-      return localStorage.getItem(STORAGE_KEY) === "1" || isStandaloneMode();
+    function openApp(url) {
+      sessionStorage.setItem(STORAGE_KEY, url);
+      appFrame.src = url;
+      pinScreen.style.display = 'none';
+      appFrame.style.display = 'block';
     }
 
-    function openFullScreenApp() {
-      if (timerId !== null) {
-        clearTimeout(timerId);
-        timerId = null;
-      }
-      if (appFrame.getAttribute("src") !== TARGET_URL) {
-        appFrame.setAttribute("src", TARGET_URL);
-      }
-      document.body.classList.add("loaded");
-    }
+    pinForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const pin = pinInput.value.trim();
+      if (!pin) return;
 
-    if (hasCompletedFirstVisit()) {
-      document.body.classList.add("returning");
-      timerId = setTimeout(openFullScreenApp, DELAY_MS);
-    } else {
-      checkbox.addEventListener("change", () => {
-        if (timerId !== null) {
-          clearTimeout(timerId);
-          timerId = null;
+      pinSubmit.disabled = true;
+      pinError.textContent = '';
+
+      try {
+        const map = await loadPinMap();
+        const targetUrl = map[pin];
+        if (!targetUrl || !/^https:\/\/script\.google\.com\/macros\/s\/.+\/exec/.test(targetUrl)) {
+          pinError.textContent = 'PIN tidak ditemukan.';
+          pinSubmit.disabled = false;
+          pinInput.focus();
+          return;
         }
+        openApp(targetUrl);
+      } catch (err) {
+        pinError.textContent = err.message || 'Terjadi kesalahan saat memeriksa PIN.';
+        pinSubmit.disabled = false;
+      }
+    });
 
-        if (checkbox.checked) {
-          localStorage.setItem(STORAGE_KEY, "1");
-          checkBoxLabel.classList.add("checked");
-          goNowBtn.classList.add("show");
-          statusText.classList.add("active");
-          statusText.textContent = "Tersimpan! Membuka aplikasi dalam 2 detik...";
-          timerId = setTimeout(openFullScreenApp, DELAY_MS);
-        } else {
-          localStorage.removeItem(STORAGE_KEY);
-          checkBoxLabel.classList.remove("checked");
-          goNowBtn.classList.remove("show");
-          statusText.classList.remove("active");
-          statusText.textContent = "Menunggu centang konfirmasi...";
-        }
-      });
-
-      goNowBtn.addEventListener("click", openFullScreenApp);
+    const savedUrl = sessionStorage.getItem(STORAGE_KEY);
+    if (savedUrl && /^https:\/\/script\.google\.com\/macros\/s\/.+\/exec/.test(savedUrl)) {
+      openApp(savedUrl);
     }
   </script>
 </body>
